@@ -53,12 +53,6 @@
                 "server": "local"
             },
             {
-                "domain_suffix": [
-                    "e-pravo.by"
-                ],
-                "server": "fakeip"
-            },
-            {
                 "rule_set": "LosAngeles",
                 "server": "LosAngelesDNS"
             },
@@ -90,13 +84,6 @@
         {
             "type": "direct",
             "tag": "direct",
-            "domain_resolver": "local"
-        },
-        {
-            "type": "http",
-            "tag": "ncpi",
-            "server": "10.10.21.6",
-            "server_port": 3128,
             "domain_resolver": "local"
         }
     ],
@@ -185,12 +172,6 @@
                     "indev.by"
                 ],
                 "outbound": "direct"
-            },
-            {
-                "domain_suffix": [
-                    "e-pravo.by"
-                ],
-                "outbound": "ncpi"
             },
             {
                 "rule_set": "LosAngeles",
