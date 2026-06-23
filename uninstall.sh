@@ -10,7 +10,6 @@ PLIST="/Library/LaunchDaemons/${LABEL}.plist"
 RESOLVERS=(
     "/etc/resolver/indev.by"
     "/etc/resolver/chat.indev.by"
-    "/etc/resolver/e-pravo.by"
 )
 
 launchctl bootout system "$PLIST" 2>/dev/null || true

@@ -10,7 +10,6 @@ LABEL="com.lemyashevich.sing-box"
 PLIST="/Library/LaunchDaemons/${LABEL}.plist"
 RESOLVER="/etc/resolver/indev.by"
 RESOLVER_CHAT="/etc/resolver/chat.indev.by"
-RESOLVER_EPRAVO="/etc/resolver/e-pravo.by"
 
 chmod +x "$DIR/run.sh"
 
@@ -28,12 +27,6 @@ nameserver 1.1.1.1
 EOF
 chown root:wheel "$RESOLVER_CHAT"
 chmod 644 "$RESOLVER_CHAT"
-
-cat > "$RESOLVER_EPRAVO" <<'EOF'
-nameserver 198.18.0.1
-EOF
-chown root:wheel "$RESOLVER_EPRAVO"
-chmod 644 "$RESOLVER_EPRAVO"
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -71,4 +64,4 @@ launchctl bootstrap system "$PLIST"
 launchctl enable "system/${LABEL}"
 
 echo "Installed ${LABEL}. Logs: /var/log/sing-box.log /var/log/sing-box.err.log"
-echo "Installed scoped DNS resolvers: ${RESOLVER}, ${RESOLVER_CHAT}, ${RESOLVER_EPRAVO}"
+echo "Installed scoped DNS resolvers: ${RESOLVER}, ${RESOLVER_CHAT}"
