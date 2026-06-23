@@ -1,0 +1,13 @@
+{
+    "version": 3,
+    "rules": [
+        {
+            "domain_suffix": [
+                "notebooklm.google",
+                "notebooklm.google.com",
+
+                "2ip.ru"
+            ]
+        }
+    ]
+}

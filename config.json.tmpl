@@ -1,0 +1,226 @@
+{
+    "log": {
+        "level": "warn",
+        "timestamp": true
+    },
+    "dns": {
+        "servers": [
+            {
+                "tag": "google",
+                "type": "udp",
+                "server": "8.8.8.8",
+                "detour": "direct"
+            },
+            {
+                "tag": "LosAngelesDNS",
+                "type": "udp",
+                "server": "10.255.255.1",
+                "detour": "LosAngeles"
+            },
+            {
+                "tag": "NetherlandsDNS",
+                "type": "udp",
+                "server": "10.255.255.1",
+                "detour": "Netherlands"
+            },
+            {
+                "tag": "ChangeIP_DNS",
+                "type": "udp",
+                "server": "10.255.255.1",
+                "detour": "Netherlands"
+            },
+            {
+                "tag": "local",
+                "type": "local"
+            },
+            {
+                "tag": "fakeip",
+                "type": "fakeip",
+                "inet4_range": "198.19.0.0/16"
+            }
+        ],
+        "rules": [
+            {
+                "domain_suffix": [
+                    ".local"
+                ],
+                "server": "local"
+            },
+            {
+                "domain_suffix": [
+                    "indev.by"
+                ],
+                "server": "local"
+            },
+            {
+                "domain_suffix": [
+                    "e-pravo.by"
+                ],
+                "server": "fakeip"
+            },
+            {
+                "rule_set": "LosAngeles",
+                "server": "LosAngelesDNS"
+            },
+            {
+                "rule_set": "Netherlands",
+                "server": "NetherlandsDNS"
+            },
+            {
+                "rule_set": "ChangeIP",
+                "server": "ChangeIP_DNS"
+            }
+        ],
+        "final": "local",
+        "strategy": "prefer_ipv4"
+    },
+    "inbounds": [
+        {
+            "type": "tun",
+            "tag": "tun-in",
+            "address": [
+                "198.18.0.1/30"
+            ],
+            "auto_route": true,
+            "strict_route": false,
+            "stack": "system"
+        }
+    ],
+    "outbounds": [
+        {
+            "type": "direct",
+            "tag": "direct",
+            "domain_resolver": "local"
+        },
+        {
+            "type": "http",
+            "tag": "ncpi",
+            "server": "10.10.21.6",
+            "server_port": 3128,
+            "domain_resolver": "local"
+        }
+    ],
+    "endpoints": [
+        {
+            "type": "wireguard",
+            "tag": "Netherlands",
+            "system": false,
+            "address": [
+                "${WG_NL_ADDRESS}"
+            ],
+            "private_key": "${WG_NL_PRIVATE_KEY}",
+            "peers": [
+                {
+                    "address": "${WG_NL_PEER_HOST}",
+                    "port": ${WG_NL_PEER_PORT},
+                    "public_key": "${WG_NL_PEER_PUBLIC_KEY}",
+                    "pre_shared_key": "${WG_NL_PEER_PSK}",
+                    "allowed_ips": [
+                        "0.0.0.0/0",
+                        "::/0"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "wireguard",
+            "tag": "LosAngeles",
+            "system": false,
+            "address": [
+                "${WG_LA_ADDRESS}"
+            ],
+            "private_key": "${WG_LA_PRIVATE_KEY}",
+            "peers": [
+                {
+                    "address": "${WG_LA_PEER_HOST}",
+                    "port": ${WG_LA_PEER_PORT},
+                    "public_key": "${WG_LA_PEER_PUBLIC_KEY}",
+                    "pre_shared_key": "${WG_LA_PEER_PSK}",
+                    "allowed_ips": [
+                        "0.0.0.0/0",
+                        "::/0"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "wireguard",
+            "tag": "ChangeIP",
+            "system": false,
+            "address": [
+                "${WG_CHANGE_IP_ADDRESS}"
+            ],
+            "private_key": "${WG_CHANGE_IP_PRIVATE_KEY}",
+            "peers": [
+                {
+                    "address": "${WG_CHANGE_IP_PEER_HOST}",
+                    "port": ${WG_CHANGE_IP_PEER_PORT},
+                    "public_key": "${WG_CHANGE_IP_PEER_PUBLIC_KEY}",
+                    "pre_shared_key": "${WG_CHANGE_IP_PEER_PSK}",
+                    "allowed_ips": [
+                        "0.0.0.0/0",
+                        "::/0"
+                    ]
+                }
+            ]
+        }
+    ],
+    "route": {
+        "auto_detect_interface": true,
+        "default_domain_resolver": "local",
+        "rules": [
+            {
+                "action": "sniff"
+            },
+            {
+                "protocol": "dns",
+                "action": "hijack-dns"
+            },
+            {
+                "ip_is_private": true,
+                "outbound": "direct"
+            },
+            {
+                "domain_suffix": [
+                    "indev.by"
+                ],
+                "outbound": "direct"
+            },
+            {
+                "domain_suffix": [
+                    "e-pravo.by"
+                ],
+                "outbound": "ncpi"
+            },
+            {
+                "rule_set": "LosAngeles",
+                "outbound": "LosAngeles"
+            },
+            {
+                "rule_set": "Netherlands",
+                "outbound": "Netherlands"
+            }
+        ],
+        "rule_set": [
+            {
+                "type": "local",
+                "tag": "LosAngeles",
+                "format": "source",
+                "path": "${CONFIG_DIR}/rules/LosAngeles.json"
+            },
+            {
+                "type": "local",
+                "tag": "Netherlands",
+                "format": "source",
+                "path": "${CONFIG_DIR}/rules/Netherlands.json"
+            },
+            {
+                "type": "local",
+                "tag": "ChangeIP",
+                "format": "source",
+                "path": "${CONFIG_DIR}/rules/ChangeIP.json"
+            }
+        ],
+        "final": "direct"
+    }
+}

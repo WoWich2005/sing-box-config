@@ -1,0 +1,19 @@
+{
+    "version": 3,
+    "rules": [
+        {
+            "domain_suffix": [
+                "claude.ai",
+                "claude.com",
+                "anthropic.com",
+
+                "chatgpt.com",
+                "openai.com",
+                "oaistatic.com",
+                "oaiusercontent.com",
+
+                "myip.ru"
+            ]
+        }
+    ]
+}
